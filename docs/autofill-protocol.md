@@ -197,7 +197,7 @@ covers a site's code step. Never notes or the code's seed.
 | `bad-origin` | the origin is malformed (section 6) | fix the extension |
 | `insecure-origin` | the origin is not https | do not offer autofill on this page |
 | `bad-request` | a missing or mistyped field; `field` names it (`rid` is null if the rid itself was bad) | fix the extension |
-| `unknown-op` | `op` is not `status`, `query` or `fill` | fix the extension |
+| `unknown-op` | `op` is not `status`, `query`, `names` or `fill` | fix the extension |
 | `too-many` | 8 requests already pending, or the daemon's 4 autofill connections are in use | wait |
 | `too-large` | a message over the size limit | fix the extension |
 | `no-daemon` | the Pear service is not reachable (not installed, or stopped) | say so |

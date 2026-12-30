@@ -39,7 +39,7 @@ MAX_PENDING = 8                      # requests awaiting the daemon, per host pr
 ORIGIN_MAX = 2048
 ID_MAX = 128
 RECONNECT_GAP_S = 1.0
-VERSION = "2.0.3"
+VERSION = "2.1.2"
 
 EXT_OPS = {"status": None, "query": "autofill-query", "names": "autofill-names",
            "fill": "autofill-fill"}

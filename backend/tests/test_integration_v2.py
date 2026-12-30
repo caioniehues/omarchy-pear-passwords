@@ -38,17 +38,18 @@ def keychain(files):
 
 class VersionTests(unittest.TestCase):
     def test_hello_version_is_the_release(self):
-        """hello's version is a constant in the daemon; the release number lives in the
-        manifest and pyproject.toml. All three move together."""
+        """hello's version is a constant in the daemon, and the autofill host has its own; the
+        release number lives in the manifest and pyproject.toml. All four move together."""
         import json
         import re
+        from icp.client import autofill as autofill_host
         from icp.daemon import handlers
         root = os.path.join(os.path.dirname(__file__), "..", "..")
         with open(os.path.join(root, "manifest.json"), encoding="utf-8") as f:
             manifest = json.load(f)["version"]
         with open(os.path.join(root, "backend", "pyproject.toml"), encoding="utf-8") as f:
             pyproject = re.search(r'^version = "([^"]+)"', f.read(), re.M).group(1)
-        self.assertEqual({handlers.VERSION, manifest, pyproject}, {"2.1.2"})
+        self.assertEqual({handlers.VERSION, autofill_host.VERSION, manifest, pyproject}, {"2.1.2"})
 
 
 class NoLeaseCodeTests(unittest.TestCase):
