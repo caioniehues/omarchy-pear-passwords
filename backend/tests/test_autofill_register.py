@@ -185,6 +185,26 @@ class RegisterTests(Scratch):
         self.assertEqual(doc["allowed_origins"], [f"chrome-extension://{CHROME_ID}/"])
         self.assertNotIn("allowed_extensions", doc)
 
+    def test_ladybird_has_its_own_firefox_style_manifest(self):
+        with self.assertRaisesRegex(reg.RegisterError, "no Ladybird profile"):
+            self.register("ladybird", OTHER_ID)
+        self.mk(".config", "Ladybird")
+        self.mk(".mozilla")
+        (path,) = self.register("ladybird", OTHER_ID)
+        self.assertEqual(path, os.path.join(self.env.config, "Ladybird", "NativeMessagingHosts",
+                                            paths.NATIVE_HOST_MANIFEST))
+        doc = json.loads(self.read(path))
+        self.assertEqual(doc["allowed_extensions"], [OTHER_ID])
+        self.assertNotIn("allowed_origins", doc)
+        # Firefox's directory is not touched, and registering Firefox leaves this file alone
+        moz = self.manifest(".mozilla", "native-messaging-hosts")
+        self.assertFalse(os.path.exists(moz))
+        self.register("firefox", ZEN_ID)
+        self.assertEqual(json.loads(self.read(path))["allowed_extensions"], [OTHER_ID])
+        self.assertEqual(self.unregister("ladybird"), ([path], []))
+        self.assertFalse(os.path.exists(path))
+        self.assertTrue(os.path.exists(moz))
+
     def test_xdg_firefox_without_legacy_dir(self):
         self.mk(".config", "mozilla")
         (path,) = self.register("firefox", OTHER_ID)
@@ -330,12 +350,12 @@ class ShippedFilesTests(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf), self.assertRaises(SystemExit):
             reg.main(["--help"])
-        listed = re.search(r"Browsers: ([a-z, ]+)\.", buf.getvalue()).group(1).split(", ")
+        listed = re.search(r"Browsers: ([a-z, ]+)\.", " ".join(buf.getvalue().split())).group(1).split(", ")
         self.assertEqual(listed, list(reg.BROWSERS))
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
             readme = f.read()
         self.assertIn("`pear-passwords-autofill --help` lists them", readme)
-        for b in ("zen", "firefox", "librewolf", "chromium"):
+        for b in ("zen", "firefox", "librewolf", "ladybird", "chromium"):
             self.assertIn(b, listed)
             self.assertIn(f"`{b}`", readme)
 

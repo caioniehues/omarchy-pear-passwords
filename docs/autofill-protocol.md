@@ -55,7 +55,7 @@ pear-passwords-autofill unregister --browser zen
 pear-passwords-autofill unregister --all
 ```
 
-- Browsers: `firefox`, `zen`, `librewolf` (Firefox ids: `name@example.org` or `{GUID}`) and
+- Browsers: `firefox`, `zen`, `librewolf`, `ladybird` (Firefox ids: `name@example.org` or `{GUID}`) and
   `chromium`, `chrome`, `brave`, `vivaldi`, `edge` (32-letter ids, `a` to `p`).
 - `register` writes `io.github.dragosol.pearpasswords.json` into the browser's user manifest
   directory and allows exactly the extension id you name:
@@ -64,6 +64,9 @@ pear-passwords-autofill unregister --all
   - Zen: the Firefox directory, plus `~/.zen/native-messaging-hosts/` (and
     `$XDG_CONFIG_HOME/zen/...` if that is a separate directory).
   - LibreWolf: `~/.librewolf/native-messaging-hosts/`.
+  - Ladybird (2026.52.0 or newer): `$XDG_CONFIG_HOME/Ladybird/NativeMessagingHosts/`. It also
+    reads Firefox's directories, so an extension id registered for `firefox` or `zen` can
+    reach Pear from Ladybird too, and `unregister --browser ladybird` does not stop that.
   - Chromium family: `$XDG_CONFIG_HOME/<browser>/NativeMessagingHosts/`.
   The browser must have been started once, so that its profile directory exists.
 - Each written file's sha256 is recorded in `$XDG_STATE_HOME/pear-passwords/autofill-receipts`.

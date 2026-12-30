@@ -67,6 +67,7 @@ BROWSERS = {b.name: b for b in (
     Browser("firefox", "mozilla", "Firefox"),
     Browser("zen", "mozilla", "Zen"),
     Browser("librewolf", "mozilla", "LibreWolf"),
+    Browser("ladybird", "mozilla", "Ladybird"),
     Browser("chromium", "chromium", "Chromium"),
     Browser("chrome", "chromium", "Google Chrome"),
     Browser("brave", "chromium", "Brave"),
@@ -120,12 +121,20 @@ def _mozilla_dir(env: Env) -> str:
     return os.path.join(env.config, "mozilla", "native-messaging-hosts")
 
 
+def _ladybird_dir(env: Env) -> str:
+    """Ladybird's own manifest directory. It runs Firefox extensions, so the manifest is a
+    Firefox one, and it looks in Firefox's directories after this one."""
+    return os.path.join(env.config, "Ladybird", "NativeMessagingHosts")
+
+
 def candidate_dirs(browser: str, env: Env) -> list[str]:
     """Every directory `browser` might read, whether or not it exists. unregister only ever
     touches files in these."""
     b = BROWSERS[browser]
     if b.kind == "chromium":
         return [os.path.join(env.config, _CHROMIUM_DIRS[browser], "NativeMessagingHosts")]
+    if browser == "ladybird":
+        return [_ladybird_dir(env)]
     moz = [os.path.join(env.home, ".mozilla", "native-messaging-hosts"),
            os.path.join(env.config, "mozilla", "native-messaging-hosts")]
     if browser == "zen":
@@ -155,6 +164,9 @@ def target_dirs(browser: str, env: Env) -> list[str]:
                     if os.path.isdir(d)]
         out = [_mozilla_dir(env)] + [os.path.join(d, "native-messaging-hosts")
                                      for d in zen_dirs] if zen_dirs else []
+    elif browser == "ladybird":
+        d = _ladybird_dir(env)
+        out = [d] if os.path.isdir(os.path.dirname(d)) else []
     else:                                    # librewolf
         out = [os.path.join(d, "native-messaging-hosts")
                for d in (os.path.join(home, ".librewolf"), os.path.join(cfg, "librewolf"))
