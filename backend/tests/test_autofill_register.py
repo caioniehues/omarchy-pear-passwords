@@ -307,6 +307,18 @@ class CommandTests(Scratch):
         self.assertEqual(rc, 1)
         self.assertIn("not as root", err)
 
+    def test_a_missing_or_wrong_id_says_where_to_find_one(self):
+        self.mk(".config", "chromium")
+        for browser, where in (("chromium", "chrome://extensions"), ("ladybird", "gecko.id")):
+            rc, _, err = self.run_main("register", "--browser", browser)
+            self.assertEqual(rc, 2)
+            self.assertIn("Pear ships no browser extension", err)
+            self.assertIn(where, err)
+            rc, _, err = self.run_main("register", "--browser", browser, "--extension-id", "2")
+            self.assertEqual(rc, 1)
+            self.assertIn(where, err)
+        self.assertFalse(os.path.exists(self.env.receipt))
+
     def test_kept_files_make_unregister_fail(self):
         self.mk(".zen")
         self.run_main("register", "--browser", "zen", "--extension-id", ZEN_ID)

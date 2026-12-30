@@ -185,6 +185,16 @@ def manifest_path(directory: str) -> str:
     return os.path.join(directory, paths.NATIVE_HOST_MANIFEST)
 
 
+def id_hint(kind: str) -> str:
+    """What an extension id looks like and where to find it."""
+    if kind == "mozilla":
+        return ("an add-on id like name@example.org or {xxxxxxxx-xxxx-...}: "
+                "browser_specific_settings.gecko.id in the extension's manifest.json, or "
+                "\"Extension ID\" on about:debugging in Firefox, Zen and LibreWolf")
+    return ("a 32-letter extension id (a-p), shown on the browser's extensions page "
+            "(chrome://extensions) with Developer mode on")
+
+
 # --- manifest text ----------------------------------------------------------------------------
 
 def valid_extension_id(kind: str, ext_id: str) -> bool:
@@ -367,10 +377,8 @@ def register(browser: str, ext_id: str, env: Env | None = None, out=print) -> li
         raise RegisterError(f"unknown browser {browser!r}; one of: {', '.join(BROWSERS)}")
     kind = BROWSERS[browser].kind
     if not valid_extension_id(kind, ext_id):
-        what = ("an add-on id like name@example.org or {xxxxxxxx-xxxx-...}" if kind == "mozilla"
-                else "a 32-letter extension id (a-p)")
         raise RegisterError(f"{ext_id!r} is not a valid {BROWSERS[browser].title} extension "
-                            f"id; expected {what}")
+                            f"id; expected {id_hint(kind)}")
     if not os.path.isfile(HOST_PATH):
         raise RegisterError(f"the Pear Passwords system part is not installed ({HOST_PATH} "
                             "is missing); run the root install step first")
@@ -497,13 +505,19 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("register", help="allow an extension in one browser")
     r.add_argument("--browser", required=True, choices=list(BROWSERS))
-    r.add_argument("--extension-id", required=True)
+    r.add_argument("--extension-id", help="required; the id of an extension you installed that "
+                   "supports Pear Passwords (Pear ships none)")
     u = sub.add_parser("unregister", help="remove what register wrote")
     g = u.add_mutually_exclusive_group(required=True)
     g.add_argument("--browser", choices=list(BROWSERS))
     g.add_argument("--all", action="store_true")
     sub.add_parser("status", help="show what is registered")
     args = ap.parse_args(argv)
+
+    if args.cmd == "register" and args.extension_id is None:
+        r.error("--extension-id is required. Pear ships no browser extension: install one that "
+                "supports Pear Passwords, then pass its id, "
+                + id_hint(BROWSERS[args.browser].kind))
 
     if os.getuid() == 0:
         print("pear-passwords-autofill: run this as yourself, not as root", file=sys.stderr)
